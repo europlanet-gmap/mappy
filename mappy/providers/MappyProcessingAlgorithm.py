@@ -17,7 +17,7 @@ class MappyProcessingAlgorithm(QgsProcessingAlgorithm):
 
         print(f"SINK {type(sink)}")
         for feature in layer.getFeatures():
-            sink.addFeature(feature, QgsFeatureSink.FastInsert)
+            sink.addFeature(feature, QgsFeatureSink.Flag.FastInsert)
 
         # layer = QgsProcessingUtils.mapLayerFromString(dest_id, context, False)
 

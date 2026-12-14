@@ -328,8 +328,8 @@ class MappyDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
         return str(Path.home())
 
     def initConstruct(self):
-        self.lines.setFilters(QgsMapLayerProxyModel.LineLayer)
-        self.points.setFilters(QgsMapLayerProxyModel.PointLayer)
+        self.lines.setFilters(QgsMapLayerProxyModel.Filter.LineLayer)
+        self.points.setFilters(QgsMapLayerProxyModel.Filter.PointLayer)
         home = self.getUserHome()
         initfname = Path(home).joinpath("geomap.gpkg").as_posix()
         self.output.lineEdit().setText(initfname)

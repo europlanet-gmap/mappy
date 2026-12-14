@@ -23,7 +23,7 @@ class SymbolXMLExtractor:
     def parse_xml(self):
         """Parse the xml file. Returns false if there is failure."""
         xml_file = QFile(self._xml_path)
-        if not xml_file.open(QIODevice.ReadOnly):
+        if not xml_file.open(QIODevice.OpenModeFlag.ReadOnly):
             return False
 
         document = QDomDocument()

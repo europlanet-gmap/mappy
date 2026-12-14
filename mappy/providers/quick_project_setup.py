@@ -182,7 +182,7 @@ class QuickProjectSetup(MappyProcessingAlgorithm):
         """
         doing this beacuase we are going to interact with qgis main instance. we need to be within the same thread
         """
-        return super().flags() | QgsProcessingAlgorithm.FlagNoThreading
+        return super().flags() | QgsProcessingAlgorithm.Flag.FlagNoThreading
 
     def name(self):
         return "quickprojectsetup"

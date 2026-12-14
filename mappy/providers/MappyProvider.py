@@ -51,7 +51,7 @@ class MappyProvider(QgsProcessingProvider):
                     file = os.path.join(dirpath, file_name)
                     alg.fromFile(file)
                     print("ADDING ")
-                    code = alg.asPythonCode(QgsProcessing.PythonQgsProcessingAlgorithmSubclass, 4)
+                    code = alg.asPythonCode(QgsProcessing.PythonOutputType.PythonQgsProcessingAlgorithmSubclass, 4)
                     cc = ""
                     for c in code:
                         cc += c + "\n"

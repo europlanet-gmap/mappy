@@ -57,7 +57,9 @@ class RemoveDuplicateSegmentsProcessingAlgorithm(MappyProcessingAlgorithm):
     def initAlgorithm(self, config=None):
 
         self.addParameter(
-            QgsProcessingParameterFeatureSource(self.IN_SEGMENTS, self.tr("Input Segments)"), [QgsProcessing.TypeVectorLine])
+            QgsProcessingParameterFeatureSource(
+                self.IN_SEGMENTS, self.tr("Input Segments)"), [QgsProcessing.SourceType.TypeVectorLine]
+            )
         )
 
         self.addParameter(
@@ -128,7 +130,7 @@ class RemoveDuplicateSegmentsProcessingAlgorithm(MappyProcessingAlgorithm):
             self.OUTPUT,
             context,
             segments_layer.fields(),  # QgsFields() for an empty fields list or source_lines.fields()
-            QgsWkbTypes.MultiLineString,
+            QgsWkbTypes.Type.MultiLineString,
             segments_layer.sourceCrs(),
         )
 
@@ -137,6 +139,6 @@ class RemoveDuplicateSegmentsProcessingAlgorithm(MappyProcessingAlgorithm):
 
         for feature in segments_layer.getFeatures():
             if feature.id() not in todel:
-                sink.addFeature(feature, QgsFeatureSink.FastInsert)
+                sink.addFeature(feature, QgsFeatureSink.Flag.FastInsert)
 
         return {"OUTPUT": dest_id}

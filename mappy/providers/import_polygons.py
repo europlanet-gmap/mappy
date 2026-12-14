@@ -37,7 +37,10 @@ class ImportPolgonalMap(MappyProcessingAlgorithm):
     def initAlgorithm(self, config=None):
         self.addParameter(
             QgsProcessingParameterVectorLayer(
-                "input_polygonal_layer", "Input Polygonal Layer", types=[QgsProcessing.TypeVectorPolygon], defaultValue=None
+                "input_polygonal_layer",
+                "Input Polygonal Layer",
+                types=[QgsProcessing.SourceType.TypeVectorPolygon],
+                defaultValue=None,
             )
         )
         self.addParameter(
@@ -63,7 +66,7 @@ class ImportPolgonalMap(MappyProcessingAlgorithm):
             QgsProcessingParameterFeatureSink(
                 "Points",
                 "Points",
-                type=QgsProcessing.TypeVectorPoint,
+                type=QgsProcessing.SourceType.TypeVectorPoint,
                 createByDefault=True,
                 supportsAppend=True,
                 defaultValue=None,
@@ -73,7 +76,7 @@ class ImportPolgonalMap(MappyProcessingAlgorithm):
             QgsProcessingParameterFeatureSink(
                 "Contacts",
                 "Contacts",
-                type=QgsProcessing.TypeVectorLine,
+                type=QgsProcessing.SourceType.TypeVectorLine,
                 createByDefault=True,
                 supportsAppend=True,
                 defaultValue=None,

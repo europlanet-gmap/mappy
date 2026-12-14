@@ -110,7 +110,7 @@ class DownloadSymbology(MappyProcessingAlgorithm):
         for symbol in symbols:
             symbol_name = "{} ({})".format(symbol["name"], "Planetary Symbols")
             style.addSymbol(symbol_name, symbol["symbol"], True)
-            style.tagSymbol(QgsStyle.SymbolEntity, symbol_name, [tag_name])
+            style.tagSymbol(QgsStyle.StyleEntity.SymbolEntity, symbol_name, [tag_name])
 
         return {}
 

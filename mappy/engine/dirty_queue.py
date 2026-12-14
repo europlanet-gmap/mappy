@@ -16,11 +16,27 @@ needs a loadable extension.
 """
 
 import sqlite3
+from typing import cast
 
 DIRTY_TABLE = "mappy_dirty_line"
 
 _CHANGE_TYPES = {"INSERT": "insert", "UPDATE": "update", "DELETE": "delete"}
 _BUCKET_BY_CHANGE_TYPE = {"insert": "added", "update": "modified", "delete": "removed"}
+
+
+# SQLite cannot bind parameters for identifiers or inside trigger DDL, so the
+# few statements that need a table name or a literal baked in go through
+# these quoting helpers instead. The `# nosec B608` markers below cover only
+# statements whose every interpolated piece is a module constant or has been
+# through one of these helpers.
+def _quote_ident(name: str) -> str:
+    """A double-quoted SQL identifier, with embedded double quotes doubled."""
+    return '"' + name.replace('"', '""') + '"'
+
+
+def _quote_str(value: str) -> str:
+    """A single-quoted SQL string literal, with embedded quotes doubled."""
+    return "'" + value.replace("'", "''") + "'"
 
 
 def layer_source_parts(layer) -> tuple[str, str | None]:
@@ -80,17 +96,17 @@ def install_triggers_for_layer(gpkg_path: str, table_name: str, source_layer: st
     try:
         for event, change_type in _CHANGE_TYPES.items():
             fid_ref = "OLD.fid" if change_type == "delete" else "NEW.fid"
-            trigger_name = f"mappy_dirty_{table_name}_{change_type}"
-            conn.execute(f'DROP TRIGGER IF EXISTS "{trigger_name}"')
+            trigger = _quote_ident(f"mappy_dirty_{table_name}_{change_type}")
+            conn.execute(f"DROP TRIGGER IF EXISTS {trigger}")
             conn.execute(
                 f"""
-                CREATE TRIGGER "{trigger_name}"
-                AFTER {event} ON "{table_name}"
+                CREATE TRIGGER {trigger}
+                AFTER {event} ON {_quote_ident(table_name)}
                 BEGIN
                     INSERT INTO {DIRTY_TABLE} (source_layer, fid, change_type)
-                    VALUES ('{source_layer}', {fid_ref}, '{change_type}');
+                    VALUES ({_quote_str(source_layer)}, {fid_ref}, {_quote_str(change_type)});
                 END
-                """
+                """  # nosec B608 -- every identifier/literal above is quoted or constant
             )
         conn.commit()
     finally:
@@ -104,8 +120,8 @@ def ensure_dirty_queue_for_layer(layer, source_layer: str) -> None:
     if not is_geopackage_backed(layer):
         raise ValueError(f"layer {layer!r} is not a GeoPackage-backed layer; cannot install dirty-tracking triggers")
     path, table = layer_source_parts(layer)
-    assert table is not None  # guaranteed by the is_geopackage_backed() check above
-    install_triggers_for_layer(path, table, source_layer)
+    # table is not None: guaranteed by the is_geopackage_backed() check above
+    install_triggers_for_layer(path, cast(str, table), source_layer)
 
 
 def drain_dirty_queue(gpkg_path: str) -> dict[str, dict[str, list[int]]]:
@@ -114,8 +130,8 @@ def drain_dirty_queue(gpkg_path: str) -> dict[str, dict[str, list[int]]]:
     fid lists."""
     conn = sqlite3.connect(gpkg_path)
     try:
-        rows = conn.execute(f"SELECT source_layer, fid, change_type FROM {DIRTY_TABLE} ORDER BY id").fetchall()
-        conn.execute(f"DELETE FROM {DIRTY_TABLE}")
+        rows = conn.execute(f"SELECT source_layer, fid, change_type FROM {DIRTY_TABLE} ORDER BY id").fetchall()  # nosec B608
+        conn.execute(f"DELETE FROM {DIRTY_TABLE}")  # nosec B608 -- constant table name
         conn.commit()
     finally:
         conn.close()
@@ -137,9 +153,10 @@ def drain_dirty_queue_for_layer(gpkg_path: str, source_layer: str) -> dict[str, 
     conn = sqlite3.connect(gpkg_path)
     try:
         rows = conn.execute(
-            f"SELECT fid, change_type FROM {DIRTY_TABLE} WHERE source_layer = ? ORDER BY id", (source_layer,)
+            f"SELECT fid, change_type FROM {DIRTY_TABLE} WHERE source_layer = ? ORDER BY id",  # nosec B608
+            (source_layer,),
         ).fetchall()
-        conn.execute(f"DELETE FROM {DIRTY_TABLE} WHERE source_layer = ?", (source_layer,))
+        conn.execute(f"DELETE FROM {DIRTY_TABLE} WHERE source_layer = ?", (source_layer,))  # nosec B608
         conn.commit()
     except sqlite3.OperationalError:
         return {"added": [], "modified": [], "removed": []}
@@ -157,7 +174,7 @@ def pending_count(gpkg_path: str) -> int:
     pending), rather than raising."""
     conn = sqlite3.connect(gpkg_path)
     try:
-        return conn.execute(f"SELECT count(*) FROM {DIRTY_TABLE}").fetchone()[0]
+        return conn.execute(f"SELECT count(*) FROM {DIRTY_TABLE}").fetchone()[0]  # nosec B608
     except sqlite3.OperationalError:
         return 0
     finally:

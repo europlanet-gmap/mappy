@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
+### Fixed
+
+- Qt6 compatibility: use fully scoped enum names (e.g.
+  `QgsProcessing.SourceType.TypeVectorLine`) throughout, as flagged by the QGIS
+  plugin repository's Qt6 checker. Still works on Qt5 builds back to QGIS 3.30.
+- Dirty-queue triggers now quote GeoPackage table names and literals properly, so a
+  table name containing a double quote no longer breaks trigger installation;
+  topology lookups use bound parameters or quoted identifiers. Clears the plugin
+  repository's Bandit SQL-construction warnings.
+
 ## 0.4.2 - 2026-10-07
 
 ### Added

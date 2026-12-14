@@ -44,7 +44,9 @@ class MapAutoStyleProcessingAlgorithm(MappyProcessingAlgorithm):
     def initAlgorithm(self, config=None):
         self.addParameter(
             QgsProcessingParameterFeatureSource(
-                self.IN_LAYER, self.tr("Input Polygons"), [QgsProcessing.TypeVectorPolygon, QgsProcessing.TypeVectorLine]
+                self.IN_LAYER,
+                self.tr("Input Polygons"),
+                [QgsProcessing.SourceType.TypeVectorPolygon, QgsProcessing.SourceType.TypeVectorLine],
             )
         )
 
@@ -61,7 +63,7 @@ class MapAutoStyleProcessingAlgorithm(MappyProcessingAlgorithm):
                     "Points layer with persisted unit colors (optional -- keeps colors in sync with it instead of "
                     "inventing new ones for any not-yet-styled category; must use the same field name as above)"
                 ),
-                [QgsProcessing.TypeVectorPoint],
+                [QgsProcessing.SourceType.TypeVectorPoint],
                 optional=True,
             )
         )

@@ -152,9 +152,9 @@ def write_layer_to_gpkg(layer, gpkgfile, layername):
     from pathlib import Path
 
     if Path(gpkgfile).exists():
-        options.actionOnExistingFile = QgsVectorFileWriter.CreateOrOverwriteLayer
+        options.actionOnExistingFile = QgsVectorFileWriter.ActionOnExistingFile.CreateOrOverwriteLayer
     else:
-        options.actionOnExistingFile = QgsVectorFileWriter.CreateOrOverwriteFile
+        options.actionOnExistingFile = QgsVectorFileWriter.ActionOnExistingFile.CreateOrOverwriteFile
 
     # to get rid of spaces in the layer name
     options.layerName = layername

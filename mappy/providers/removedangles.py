@@ -33,21 +33,23 @@ class RemoveDangles(MappyProcessingAlgorithm):
             minValue=1e-16,
             defaultValue=0.001,
         )
-        param.setFlags(param.flags() | QgsProcessingParameterDefinition.FlagAdvanced)
+        param.setFlags(param.flags() | QgsProcessingParameterDefinition.Flag.FlagAdvanced)
         self.addParameter(param)
         self.addParameter(
-            QgsProcessingParameterVectorLayer("contacts", "contacts", types=[QgsProcessing.TypeVectorLine], defaultValue=None)
+            QgsProcessingParameterVectorLayer(
+                "contacts", "contacts", types=[QgsProcessing.SourceType.TypeVectorLine], defaultValue=None
+            )
         )
         self.addParameter(
             QgsProcessingParameterVectorLayer(
-                "polygonized", "polygonized", types=[QgsProcessing.TypeVectorPolygon], defaultValue=None
+                "polygonized", "polygonized", types=[QgsProcessing.SourceType.TypeVectorPolygon], defaultValue=None
             )
         )
         self.addParameter(
             QgsProcessingParameterFeatureSink(
                 "OUTPUT",
                 "Clean Contacts",
-                type=QgsProcessing.TypeVectorAnyGeometry,
+                type=QgsProcessing.SourceType.TypeVectorAnyGeometry,
                 createByDefault=True,
                 supportsAppend=True,
                 defaultValue=None,

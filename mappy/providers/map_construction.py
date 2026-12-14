@@ -63,11 +63,15 @@ class MapConstructionProcessingAlgorithm(MappyProcessingAlgorithm):
 
     def initAlgorithm(self, config=None):
         self.addParameter(
-            QgsProcessingParameterFeatureSource(self.IN_LINES, self.tr("Input Lines"), [QgsProcessing.TypeVectorLine])
+            QgsProcessingParameterFeatureSource(
+                self.IN_LINES, self.tr("Input Lines"), [QgsProcessing.SourceType.TypeVectorLine]
+            )
         )
 
         self.addParameter(
-            QgsProcessingParameterFeatureSource(self.IN_POINTS, self.tr("Input Points"), [QgsProcessing.TypeVectorPoint])
+            QgsProcessingParameterFeatureSource(
+                self.IN_POINTS, self.tr("Input Points"), [QgsProcessing.SourceType.TypeVectorPoint]
+            )
         )
 
         self.addParameter(
@@ -230,7 +234,7 @@ class MapConstructionProcessingAlgorithm(MappyProcessingAlgorithm):
         #
         # #
         # for feature in joined_layer["OUTPUT"].getFeatures():
-        #     sink.addFeature(feature, QgsFeatureSink.FastInsert)
+        #     sink.addFeature(feature, QgsFeatureSink.Flag.FastInsert)
 
         out = {self.OUTPUT: dest_id}
 

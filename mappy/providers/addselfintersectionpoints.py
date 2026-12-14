@@ -15,13 +15,15 @@ class AddSelfIntersectionPoints(MappyProcessingAlgorithm):
 
     def initAlgorithm(self, config=None):
         self.addParameter(
-            QgsProcessingParameterVectorLayer("INPUT", "Input Lines", types=[QgsProcessing.TypeVectorLine], defaultValue=None)
+            QgsProcessingParameterVectorLayer(
+                "INPUT", "Input Lines", types=[QgsProcessing.SourceType.TypeVectorLine], defaultValue=None
+            )
         )
         self.addParameter(
             QgsProcessingParameterFeatureSink(
                 "OUTPUT",
                 "Cleaned Lines",
-                type=QgsProcessing.TypeVectorAnyGeometry,
+                type=QgsProcessing.SourceType.TypeVectorAnyGeometry,
                 createByDefault=True,
                 supportsAppend=True,
                 defaultValue=None,

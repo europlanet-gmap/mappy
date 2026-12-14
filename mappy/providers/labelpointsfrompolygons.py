@@ -46,7 +46,9 @@ class LabelPointsFromPolygonsProcessingAlgorithm(MappyProcessingAlgorithm):
 
     def initAlgorithm(self, config=None):
         self.addParameter(
-            QgsProcessingParameterFeatureSource(self.INPUT, self.tr("Input Polygons"), [QgsProcessing.TypeVectorPolygon])
+            QgsProcessingParameterFeatureSource(
+                self.INPUT, self.tr("Input Polygons"), [QgsProcessing.SourceType.TypeVectorPolygon]
+            )
         )
 
         self.addParameter(QgsProcessingParameterDistance(self.TOLERANCE, self.tr("Tolerance"), defaultValue=0.01))
@@ -55,7 +57,7 @@ class LabelPointsFromPolygonsProcessingAlgorithm(MappyProcessingAlgorithm):
             QgsProcessingParameterFeatureSink(
                 self.OUTPUT,
                 self.tr("Labelled Points"),
-                type=QgsProcessing.TypeVectorPoint,
+                type=QgsProcessing.SourceType.TypeVectorPoint,
                 createByDefault=True,
                 supportsAppend=True,
                 defaultValue=None,

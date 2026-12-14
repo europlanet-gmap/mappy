@@ -85,6 +85,13 @@ def _sql_str(value: str) -> str:
     return "'" + value.replace("'", "''") + "'"
 
 
+def _sql_ident(name: str) -> str:
+    """A double-quoted SQL identifier, with embedded double quotes doubled.
+    Needed for the per-topology tables ("<topo>_edge", "<topo>_face"), whose
+    names SQLite cannot take as bound parameters."""
+    return '"' + name.replace('"', '""') + '"'
+
+
 def _sql_num(value: float) -> str:
     """A numeric SQL literal, rendered as a bare integer when `value` is a
     whole number. CreateTopology's tolerance argument, empirically, only
@@ -100,7 +107,7 @@ def _topology_exists(conn: sqlite3.Connection, topo_name: str) -> bool:
     # alone doesn't create it) -- so "no such table" here just means "no
     # topology has ever been created here yet", not an error.
     try:
-        cursor = conn.execute(f"SELECT topology_name FROM topologies WHERE topology_name = {_sql_str(topo_name)}")
+        cursor = conn.execute("SELECT topology_name FROM topologies WHERE topology_name = ?", (topo_name,))
     except sqlite3.OperationalError:
         return False
     return bool(_scalar_rows(cursor))
@@ -151,7 +158,11 @@ def edge_faces(conn: sqlite3.Connection, topo_name: str, edge_id: int) -> tuple[
     exists. Meant to be read *before* removing an edge, to learn which two
     faces a removal is about to merge (ST_RemEdgeNewFace only returns the
     new merged face id, not what it replaced)."""
-    cursor = conn.execute(f'SELECT left_face, right_face FROM "{topo_name}_edge" WHERE edge_id = ?', (int(edge_id),))
+    edge_table = _sql_ident(f"{topo_name}_edge")
+    cursor = conn.execute(
+        f"SELECT left_face, right_face FROM {edge_table} WHERE edge_id = ?",  # nosec B608 -- quoted identifier
+        (int(edge_id),),
+    )
     row = cursor.fetchone()
     return (row[0], row[1]) if row else None
 
@@ -185,7 +196,8 @@ def list_face_ids(conn: sqlite3.Connection, topo_name: str) -> list[int]:
     """All face ids in the topology except the universal exterior face (0).
     [] (not an error) if the topology doesn't exist (e.g. after invalidate())."""
     try:
-        cursor = conn.execute(f'SELECT face_id FROM "{topo_name}_face" WHERE face_id <> 0')
+        face_table = _sql_ident(f"{topo_name}_face")
+        cursor = conn.execute(f"SELECT face_id FROM {face_table} WHERE face_id <> 0")  # nosec B608
     except sqlite3.OperationalError:
         return []
     return [r[0] for r in cursor.fetchall()]
