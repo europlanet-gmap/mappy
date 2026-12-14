@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
+## 0.4.3 - 2026-12-14
+
 ### Fixed
 
 - Qt6 compatibility: use fully scoped enum names (e.g.
